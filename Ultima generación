@@ -1,0 +1,311 @@
+# Importar las bibliotecas necesarias
+import asyncio  # Permite ejecutar tareas sin bloquear el bot (hilos y subprocesos asíncronos)
+# Permite leer variables de entorno, como el token del bot
+import os
+import random
+
+import discord  # Biblioteca para trabajar con la API de Discord
+import sys
+import requests  # Biblioteca para hacer solicitudes HTTP
+from discord.ext import commands  # Módulo para crear comandos del bot
+
+# Inicializar el objeto del bot
+intents = discord.Intents.default()  # Permisos básicos del bot
+intents.message_content = True  # Habilitar la lectura del contenido de los mensajes (necesario para los comandos con "!")
+bot = commands.Bot(command_prefix="!", intents=intents)  # Crear el bot con el prefijo "!"
+
+@bot.event
+async def on_ready():
+    print(f'Logged in as {bot.user.name} - {bot.user.id}')
+    print('------')
+
+    for guild in bot.guilds:
+        canal = guild.system_channel
+        if canal is None:
+            for c in guild.text_channels:
+                if c.permissions_for(guild.me).send_messages:
+                    canal = c
+                    break
+        if canal:
+            await canal.send("Hello! I am a Discord bot that can provide you with information about climate change. "
+                             "You can ask me about its effects, causes, or solutions. "
+                             "Use the command !help_me to see the list of available commands. "
+                             "There is also fun features like !ping or !ping2. "
+                             "Use !hello to show this messeage and read it aloud.")
+    
+async def speak(texto: str, voz: str = "Daniel"):
+    """Lee el texto en voz alta con la voz del Mac sin bloquear el bot."""
+    proceso = await asyncio.create_subprocess_exec("say", "-v", voz, texto)
+    await proceso.wait()
+
+@bot.command()
+async def hello(ctx):
+    mensaje = ('Hello! I am a Discord bot that can provide you with information about climate change. '
+               'You can ask me about its effects, causes, or solutions. '
+               'Use the command !help_me to see the list of available commands.'
+               'There is also fun features like !ping or !ping2')
+    await ctx.send(mensaje)
+    await speak(mensaje, voz="Daniel")   # inglés británico
+
+
+@bot.command()
+async def ping2(ctx):
+    """Envía un mensaje de respuesta al canal y lo lee en voz alta."""
+    chistes = [
+            "Why did the scarecrow win an award? Because he was outstanding in his field!",
+            "Why don't scientists trust atoms? Because they make up everything!",
+            "Why did the bicycle fall over? Because it was two-tired!",
+            "Why did the tomato turn red? Because it saw the salad dressing!",
+            "Why did the math book look sad? Because it had too many problems!",
+            "Why do programmers prefer dark mode? Because light attracts bugs.",
+            "Why did the SQL query break up with the table? It found someone with better keys.",
+            "How many programmers does it take to change a light bulb? None, that’s a hardware problem."]
+    c = random.choice(chistes)
+    info = 'Pong!, and here is a joke for you: ' + c  # Ejecutar la petición HTTP en otro hilo para no bloquear el bot
+    await ctx.send(f"Talking: {info}")  # Enviar el dato curioso al canal de Discord
+    await speak(info)  # Leer el dato en voz alta por los altavoces del Mac
+@bot.command()
+async def ping(ctx):
+    chistes = [
+        "Why did the scarecrow win an award? Because he was outstanding in his field!",
+        "Why don't scientists trust atoms? Because they make up everything!",
+        "Why did the bicycle fall over? Because it was two-tired!",
+        "Why did the tomato turn red? Because it saw the salad dressing!",
+        "Why did the math book look sad? Because it had too many problems!"
+        "Why do programmers prefer dark mode? Because light attracts bugs."
+        "Why did the SQL query break up with the table? It found someone with better keys."
+        "How many programmers does it take to change a light bulb? None, that’s a hardware problem."]
+    c = random.choice(chistes)
+    await ctx.send('Pong!, and here is a joke for you: ' + c)
+
+@bot.command()
+async def changeq(ctx):
+    await ctx.send('Climate change is a global phenomenon that affects all countries and regions of the world. It refers to long-term changes in temperature, precipitation and other aspects of the climate. These changes can be caused by natural factors, such as volcanic eruptions and solar variations, as well as human activities, such as the burning of fossil fuels and deforestation. Climate change has significant impacts on ecosystems, biodiversity, agriculture, human health and the economy. It is important to take measures to mitigate its effects and adapt to the changes that are already occurring.')
+
+@bot.command()
+async def changea(ctx):
+    await ctx.send('Climate change affects all of us in various ways. Among the most evident impacts are the increase in global temperatures, the melting of glaciers and the rise in sea levels, which can cause floods in coastal areas. Moreover, changes in precipitation patterns are observed, which can lead to droughts in some regions and intense rainfall in others. These changes affect agriculture, the availability of drinking water and human health, increasing the incidence of climate-related diseases. Extreme weather phenomena, such as hurricanes and heat waves, are also produced, putting lives and livelihoods at risk for many people.')
+
+@bot.command()
+async def changeg(ctx):
+    await ctx.send('Climate change is a serious issue that poses significant risks to the environment, human health, and the global economy. The consequences of climate change include rising sea levels, more frequent and severe extreme weather events, loss of biodiversity, and disruptions to food and water supplies. These impacts can lead to social and economic challenges, including displacement of populations, increased poverty, and conflicts over resources. Addressing climate change requires urgent action at local, national, and international levels to reduce greenhouse gas emissions and adapt to the changes that are already occurring.')
+
+
+@bot.command()
+async def changeqa(ctx: commands.Context):  # ctx contiene la información del mensaje (canal, autor, etc.)
+    """Envía un dato curioso al canal y lo lee en voz alta."""
+    info = 'El cambio climático es un fenómeno global que afecta a todos los países y regiones del mundo. Se refiere a los cambios a largo plazo en los patrones de temperatura, precipitación y otros aspectos del clima. Estos cambios pueden ser causados por factores naturales, como erupciones volcánicas y variaciones solares, así como por actividades humanas, como la quema de combustibles fósiles y la deforestación. El cambio climático tiene impactos significativos en los ecosistemas, la biodiversidad, la agricultura, la salud humana y la economía. Es importante tomar medidas para mitigar sus efectos y adaptarse a los cambios que ya están ocurriendo.'  # Ejecutar la petición HTTP en otro hilo para no bloquear el bot
+    await ctx.send(f"Talking: {info}")  # Enviar el dato curioso al canal de Discord
+    await speak(info)  # Leer el dato en voz alta por los altavoces del Mac
+
+@bot.command()
+async def changef(ctx):
+    await ctx.send('Climate change can be slowed down if we take urgent and effective measures. Some of the actions we can take include reducing greenhouse gas emissions through the use of renewable energies, improving energy efficiency, promoting reforestation and conserving natural ecosystems. Additionally, it is important to foster education and awareness about climate change, as well as implement policies and regulations that support environmental sustainability. International cooperation is also crucial for addressing this global challenge and ensuring a safer and healthier future for upcoming generations.')
+
+@bot.command()
+async def help_me(ctx):
+    await ctx.send('''I can help you with information about climate change. You can ask me about its effects, causes, or solutions.
+    ping: Pong!
+
+    ping2: Pong! (and reads it aloud).
+
+    hello: Greets the bot and asks for information about climate change and reads it aloud.
+
+    help_me: Displays this help message.
+
+    help_me2: Displays this help message and reads it aloud.
+
+    changeq: Information on what climate change is.
+
+    changeqa: Information on what climate change is (and reads it aloud).
+
+    changei: Information on the causes of climate change.
+
+    changeia: Information on the causes of climate change (and reads it aloud).
+
+    changea: Information on how climate change affects us.
+
+    changea2: Information on how climate change affects us (and reads it aloud).
+
+    changeg: Information on the severity of climate change.
+
+    changega: Information on the severity of climate change (and reads it aloud).
+
+    changef: Information on how to curb climate change.
+
+    changefa: Information on how to curb climate change (and reads it aloud).
+
+    changed: Tips to help curb climate change.
+
+    changeda: Tips to help curb climate change (and reads it aloud).
+
+    ''')
+
+async def changefa(ctx):  # ctx contiene la información del mensaje (canal, autor, etc.)
+    """Envía un dato curioso al canal y lo lee en voz alta."""
+    info = 'Climate change can be slowed down with individual and collective actions, such as the use of renewable energies, energy efficiency and the reduction of meat consumption.'  # Ejecutar la petición HTTP en otro hilo para no bloquear el bot
+    await ctx.send(f"Talking: {info}")  # Enviar el dato curioso al canal de Discord
+    await speak(info)  # Leer el dato en voz alta por los altavoces del Mac
+
+
+async def changega(ctx):
+    """Envía un dato curioso al canal y lo lee en voz alta."""
+    info = 'Climate change is a serious issue'  # Ejecutar la petición HTTP en otro hilo para no bloquear el bot
+    await ctx.send(f"Talking: {info}")  # Enviar el dato curioso al canal de Discord
+    await speak(info)  # Leer el dato en voz alta por los altavoces del Mac
+
+
+async def changea2(ctx):  # ctx contiene la información del mensaje (canal, autor, etc.)
+    info = 'Climate change affects us all in various ways. Among the most evident impacts are rising global temperatures, the melting of glaciers, and a rise in sea levels, which can lead to flooding in coastal areas. Furthermore, changes in precipitation patterns are being observed, which can result in droughts in some regions and heavy rainfall in others. These shifts affect agriculture, the availability of drinking water, and human health, increasing the incidence of climate-related diseases. Extreme weather events—such as hurricanes and heatwaves—also occur, putting the lives and livelihoods of many people at risk.'  # Ejecutar la petición HTTP en otro hilo para no bloquear el bot
+    await ctx.send(f"Talking: {info}")  # Enviar el dato curioso al canal de Discord
+    await speak(info)  # Leer el dato en voz alta por los altavoces del Mac   
+
+@bot.command()
+async def changei(ctx):  # ctx contiene la información del mensaje (canal, autor, etc.)
+    info = 'Climate change is primarily caused by human activity, especially the burning of fossil fuels like coal, oil, and natural gas. This activity releases large amounts of carbon dioxide (CO2) and other greenhouse gases into the atmosphere, which trap heat and cause a rise in global temperatures. Additionally, deforestation and soil degradation contribute to CO2 emissions and reduce the capacity of ecosystems to absorb it. Other natural factors, such as volcanic eruptions and solar variations, can also influence the climate, but their impact is less significant compared to human activities.'  # Ejecutar la petición HTTP en otro hilo para no bloquear el bot
+    await ctx.send(info)  # Enviar el dato curioso al canal de Discord
+
+
+@bot.command()
+async def changeia(ctx):  # ctx contiene la información del mensaje (canal, autor, etc.)
+    """Envía un dato curioso al canal y lo lee en voz alta."""
+    info = 'The climate change is mainly caused by human activity, especially the burning of fossil fuels like coal, oil and natural gas. This activity releases large amounts of carbon dioxide (CO2) and other greenhouse gases into the atmosphere, which traps heat and causes a rise in global temperature. Moreover, deforestation and soil degradation contribute to the release of CO2 and reduce the capacity of ecosystems to absorb it. Other natural factors, such as volcanic eruptions and solar variations, can also influence the climate, but their impact is smaller compared to human activities.'  # Ejecutar la petición HTTP en otro hilo para no bloquear el bot
+    await ctx.send(f"Talking: {info}")  # Enviar el dato curioso al canal de Discord
+    await speak(info)  # Leer el dato en voz alta por los altavoces del Mac
+
+
+@bot.command()
+async def changed(ctx):  
+    dd = ['1. Walk or cycle for short distances. If you’re going to buy bread, heading to the gym, or meeting up with someone less than 2 km away, don’t take the car or the bus. You’ll save on emissions and get some physical activity.',
+'2. One day a week without meat. Choose, for example, Mondays: lentils, rice with vegetables, an omelet, pasta... Just by doing that, you significantly reduce your footprint.',
+'3. Don’t throw away food. Make a "clean the fridge" dinner with what’s left over. Freeze bread, rice, or sauce before it goes bad.',
+'4. Wash clothes in cold water and hang them to dry. The 30º program cleans just as well for everyday clothes, and hanging them instead of using a dryer is one of the biggest energy savings at home.',
+'5. Take a 5-minute shower. Play a song and let it be your timer. Turn off the tap while you lather up or brush your teeth.',
+'6. Carry your reusable kit. Water bottle, cloth bag, and a tupperware. With that, you avoid a lot of single-use plastic during the week.',
+'7. Unplug what you don’t use. Phone charger, TV on standby, console, coffee maker... "Vampire consumption" continues to use energy even when you don’t see it.',
+'8. Buy second-hand first. Before buying new clothes, furniture, or books, check out second-hand stores, Vinted, or Wallapop. If it can be repaired, it’s better to repair it.',
+'9. Recycle properly and separate waste. Paper/cardboard goes in the blue bin, packaging in the yellow, glass in the green, and organic waste in the brown. A single incorrectly separated item can contaminate the entire bin.',
+'10. Plant a tree. If you can, in your garden or in a park. If not, collaborate with reforestation projects. A tree absorbs CO2 and provides shade and oxygen.']
+    d = random.choice(dd)
+    await ctx.send(f"Here is a tip to help curb climate change: {d}")
+
+@bot.command()
+async def changeda(ctx):  
+    dd = ['1. Walk or cycle for short distances. If you’re going to buy bread, heading to the gym, or meeting up with someone less than 2 km away, don’t take the car or the bus. You’ll save on emissions and get some physical activity.',
+'2. One day a week without meat. Choose, for example, Mondays: lentils, rice with vegetables, an omelet, pasta... Just by doing that, you significantly reduce your footprint.º',
+'3. Don’t throw away food. Make a "clean the fridge" dinner with what’s left over. Freeze bread, rice, or sauce before it goes bad.',
+'4. Wash clothes in cold water and hang them to dry. The 30º program cleans just as well for everyday clothes, and hanging them instead of using a dryer is one of the biggest energy savings at home.',
+'5. Take a 5-minute shower. Play a song and let it be your timer. Turn off the tap while you lather up or brush your teeth.',
+'6. Carry your reusable kit. Water bottle, cloth bag, and a tupperware. With that, you avoid a lot of single-use plastic during the week.',
+'7. Unplug what you don’t use. Phone charger, TV on standby, console, coffee maker... "Vampire consumption" continues to use energy even when you don’t see it.',
+'8. Buy second-hand first. Before buying new clothes, furniture, or books, check out second-hand stores, Vinted, or Wallapop. If it can be repaired, it’s better to repair it.',
+'9. Recycle properly and separate waste. Paper/cardboard goes in the blue bin, packaging in the yellow, glass in the green, and organic waste in the brown. A single incorrectly separated item can contaminate the entire bin.',
+'10. Plant a tree. If you can, in your garden or in a park. If not, collaborate with reforestation projects. A tree absorbs CO2 and provides shade and oxygen.']
+    
+    d = random.choice(dd)
+    info = f'Here is a tip to help curb climate change: {d}'  # Ejecutar la petición HTTP en otro hilo para no bloquear el bot
+    await ctx.send(f"Talking: {info}")  # Enviar el dato curioso al canal de Discord
+    await speak(info)  # Leer el dato en voz alta por los altavoces del
+
+
+@bot.command()
+async def changer(ctx):  
+
+    info = '''♻️ RECYCLING BIN COLORS - LEARN TO RECYCLE! 
+🟡 YELLOW - Packaging
+Plastic bottles and containers, metal cans, milk/juice cartons, polystyrene trays, plastic bags, and aluminum foil. 
+DO NOT include: plastic toys, baby bottles, CDs, or toothbrushes. 
+🔵 BLUE - Paper and Cardboard
+Newspapers, magazines, sheets of paper, cardboard boxes, paper bags, and egg cartons. 
+DO NOT include: soiled paper towels, used napkins, diapers, or aluminum foil. 
+🟢 GREEN - Glass
+Glass bottles, jam jars, and perfume bottles. 
+DO NOT include: mirrors, window glass, light bulbs, ceramics, or drinking glasses. 
+🟤 BROWN - Organic Waste
+Food scraps, fruit peels, coffee grounds, soiled paper napkins, and garden trimmings. 
+DO NOT include: diapers, cat litter, or cigarette butts. 
+⚫ GRAY / BLACK - General Waste
+Anything that cannot be recycled: diapers, cigarette butts, cat litter, chewing gum, toothbrushes, sanitary products. 
+DO NOT include: anything that belongs in the other bins. 
+🔴 RECYCLING CENTER (DROP-OFF POINT) - Special Items
+Batteries, light bulbs, household appliances, furniture, used cooking oil, old clothing, and electronic devices. These items DO NOT go in any street-side recycling bin. 
+💡 Tip: If in doubt, ask yourself: Is it packaging? Use the yellow bin. Is it paper? Use the blue bin. Is it a glass bottle? Use the green bin. Is it food-related or organic? Use the brown bin. None of the above? Use the gray bin.'''
+    await ctx.send(info)
+
+@bot.command()
+async def changera(ctx):  
+
+    info = '''♻️ RECYCLING BIN COLORS - LEARN TO RECYCLE! 
+🟡 YELLOW - Packaging
+Plastic bottles and containers, metal cans, milk/juice cartons, polystyrene trays, plastic bags, and aluminum foil. 
+DO NOT include: plastic toys, baby bottles, CDs, or toothbrushes. 
+🔵 BLUE - Paper and Cardboard
+Newspapers, magazines, sheets of paper, cardboard boxes, paper bags, and egg cartons. 
+DO NOT include: soiled paper towels, used napkins, diapers, or aluminum foil. 
+🟢 GREEN - Glass
+Glass bottles, jam jars, and perfume bottles. 
+DO NOT include: mirrors, window glass, light bulbs, ceramics, or drinking glasses. 
+🟤 BROWN - Organic Waste
+Food scraps, fruit peels, coffee grounds, soiled paper napkins, and garden trimmings. 
+DO NOT include: diapers, cat litter, or cigarette butts. 
+⚫ GRAY / BLACK - General Waste
+Anything that cannot be recycled: diapers, cigarette butts, cat litter, chewing gum, toothbrushes, sanitary products. 
+DO NOT include: anything that belongs in the other bins. 
+🔴 RECYCLING CENTER (DROP-OFF POINT) - Special Items
+Batteries, light bulbs, household appliances, furniture, used cooking oil, old clothing, and electronic devices. These items DO NOT go in any street-side recycling bin. 
+💡 Tip: If in doubt, ask yourself: Is it packaging? Use the yellow bin. Is it paper? Use the blue bin. Is it a glass bottle? Use the green bin. Is it food-related or organic? Use the brown bin. None of the above? Use the gray bin.'''
+    await ctx.send(f"Talking: {info}")
+    await speak(info)
+
+@bot.command()
+async def help_me2(ctx: commands.Context):  # ctx contiene la información del mensaje (canal, autor, etc.)
+    """Envía un dato curioso al canal y lo lee en voz alta."""
+    info = '''I can help you with information about climate change. You can ask me about its effects, causes, or solutions.
+    ping: Pong!
+
+    ping2: Pong! (and reads it aloud).
+
+    hello: Greets the bot and asks for information about climate change and reads it aloud.
+
+    help_me: Displays this help message.
+
+    help_me2: Displays this help message and reads it aloud.
+
+    changeq: Information on what climate change is.
+
+    changeqa: Information on what climate change is (and reads it aloud).
+
+    changei: Information on the causes of climate change.
+
+    changeia: Information on the causes of climate change (and reads it aloud).
+
+    changea: Information on how climate change affects us.
+
+    changea2: Information on how climate change affects us (and reads it aloud).
+
+    changeg: Information on the severity of climate change.
+
+    changega: Information on the severity of climate change (and reads it aloud).
+
+    changef: Information on how to curb climate change.
+
+    changefa: Information on how to curb climate change (and reads it aloud).
+
+    changed: Tips to help curb climate change.
+
+    changeda: Tips to help curb climate change (and reads it aloud).
+
+    changer: Information on how to recycle properly.
+
+    changera: Information on how to recycle properly (and reads it aloud).
+
+    changed: Tips to help curb climate change.
+
+    changeda: Tips to help curb climate change (and reads it aloud).
+
+'''  # Ejecutar la petición HTTP en otro hilo para no bloquear el bot
+    await ctx.send(f"Talking: {info}")  # Enviar el dato curioso al canal de Discord
+    await speak(info)  # Leer el dato en voz alta por los altavoces del Mac
+
+
+bot.run('Mi TOKEN secreto va aquí')  # Iniciar el bot con el token de Discord
